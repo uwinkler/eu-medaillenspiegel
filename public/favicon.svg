@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffc928"/>
+      <stop offset="100%" stop-color="#e8a500"/>
+    </linearGradient>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c8ddf0"/>
+      <stop offset="100%" stop-color="#8aa8c8"/>
+    </linearGradient>
+  </defs>
+  <!-- Snow mountain background -->
+  <path d="M0,64 L0,38 L12,20 L22,30 L32,12 L42,28 L52,16 L64,32 L64,64Z" fill="url(#m)" opacity="0.5"/>
+  <path d="M28,18 L32,12 L36,18Z" fill="white" opacity="0.8"/>
+  <path d="M48,22 L52,16 L56,22Z" fill="white" opacity="0.7"/>
+  <!-- Medal -->
+  <circle cx="32" cy="38" r="16" fill="url(#g)" stroke="#d49800" stroke-width="1.5"/>
+  <circle cx="32" cy="38" r="12.5" fill="none" stroke="#d49800" stroke-width="0.8" opacity="0.5"/>
+  <!-- Star on medal -->
+  <path d="M32,28 L34.5,34 L41,34.5 L36,38.5 L37.5,45 L32,41.5 L26.5,45 L28,38.5 L23,34.5 L29.5,34Z" fill="white" opacity="0.9"/>
+  <!-- Ribbon -->
+  <path d="M22,18 L26,28 L32,24 L38,28 L42,18" fill="none" stroke="#2e7dbd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
