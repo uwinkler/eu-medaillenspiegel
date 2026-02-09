@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from './LanguageContext';
 import { getFlagUrl } from './medalData';
 
 function MedalCell({ value, type }) {
@@ -35,14 +36,15 @@ function EUHearts() {
 }
 
 function CountryInfo({ entry }) {
+  const { t, countryName } = useTranslation();
   if (entry.isEUGroup) {
     return (
       <div className="country" style={{ position: 'relative' }}>
         <EUHearts />
-        <span className="country__flag--eu" role="img" aria-label="EU Flagge">🇪🇺</span>
+        <span className="country__flag--eu" role="img" aria-label="EU">🇪🇺</span>
         <div>
-          <div className="country__name country__name--eu">{entry.name}</div>
-          <div className="country__code">{entry.children.length} Mitgliedsstaaten</div>
+          <div className="country__name country__name--eu">{t('euName')}</div>
+          <div className="country__code">{entry.children.length} {t('euMembers')}</div>
         </div>
       </div>
     );
@@ -55,14 +57,14 @@ function CountryInfo({ entry }) {
         <img
           className="country__flag"
           src={flagUrl}
-          alt={`Flagge ${entry.name}`}
+          alt={countryName(entry.code)}
           loading="lazy"
         />
       ) : (
         <span className="country__flag" style={{ background: '#334', display: 'inline-block' }} />
       )}
       <div>
-        <div className="country__name">{entry.name}</div>
+        <div className="country__name">{countryName(entry.code)}</div>
         <div className="country__code">{entry.code}</div>
       </div>
     </div>
@@ -70,6 +72,7 @@ function CountryInfo({ entry }) {
 }
 
 function MedalRow({ entry, rank, onToggleEU }) {
+  const { t } = useTranslation();
   const isEUGroup = entry.isEUGroup;
   const topClass = rank === 1 ? 'medal-row--top-1' : rank === 2 ? 'medal-row--top-2' : rank === 3 ? 'medal-row--top-3' : '';
   const euClass = isEUGroup ? 'medal-row--eu' : '';
@@ -78,7 +81,7 @@ function MedalRow({ entry, rank, onToggleEU }) {
     <tr
       className={`medal-row ${topClass} ${euClass}`}
       onClick={isEUGroup ? onToggleEU : undefined}
-      title={isEUGroup ? 'Klicken zum Aufklappen' : undefined}
+      title={isEUGroup ? t('clickToExpand') : undefined}
     >
       <td>
         <span className={`rank ${rank <= 3 ? `rank--${rank}` : ''}`}>{rank}</span>
@@ -97,6 +100,7 @@ function MedalRow({ entry, rank, onToggleEU }) {
 }
 
 function EUChildRow({ entry }) {
+  const { countryName } = useTranslation();
   const flagUrl = getFlagUrl(entry.code);
   return (
     <tr className="medal-row medal-row--eu-child eu-children-enter">
@@ -107,14 +111,14 @@ function EUChildRow({ entry }) {
             <img
               className="country__flag"
               src={flagUrl}
-              alt={`Flagge ${entry.name}`}
+              alt={countryName(entry.code)}
               loading="lazy"
             />
           ) : (
             <span className="country__flag" style={{ background: '#334', display: 'inline-block' }} />
           )}
           <div>
-            <div className="country__name" style={{ fontSize: '0.88rem' }}>{entry.name}</div>
+            <div className="country__name" style={{ fontSize: '0.88rem' }}>{countryName(entry.code)}</div>
             <div className="country__code">{entry.code}</div>
           </div>
         </div>
@@ -128,6 +132,7 @@ function EUChildRow({ entry }) {
 }
 
 export default function MedalTable({ entries, sortBy }) {
+  const { t } = useTranslation();
   const [euOpen, setEUOpen] = useState(false);
 
   let rank = 0;
@@ -138,12 +143,12 @@ export default function MedalTable({ entries, sortBy }) {
       <table className="medal-table">
         <thead className="medal-table__header">
           <tr>
-            <th>#</th>
-            <th>Land</th>
-            <th><span className="medal-dot medal-dot--gold" />Gold</th>
-            <th><span className="medal-dot medal-dot--silver" />Silber</th>
-            <th><span className="medal-dot medal-dot--bronze" />Bronze</th>
-            <th>Gesamt</th>
+            <th>{t('rank')}</th>
+            <th>{t('country')}</th>
+            <th><span className="medal-dot medal-dot--gold" />{t('gold')}</th>
+            <th><span className="medal-dot medal-dot--silver" />{t('silver')}</th>
+            <th><span className="medal-dot medal-dot--bronze" />{t('bronze')}</th>
+            <th>{t('total')}</th>
           </tr>
         </thead>
         <tbody>

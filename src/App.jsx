@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
+import { LanguageProvider, useTranslation } from './LanguageContext.jsx';
+import LanguageSwitcher from './LanguageSwitcher.jsx';
 import MedalBarChart from './MedalBarChart.jsx';
+import MedalStats from './MedalStats.jsx';
+import { fetchMedalData, groupWithEU, sortEntries } from './medalData.js';
 import MedalTable from './MedalTable.jsx';
 import Mountains from './Mountains.jsx';
 import Snowfall from './Snowfall.jsx';
-import { fetchMedalData, groupWithEU, sortEntries } from './medalData.js';
 
-export default function App() {
+function AppContent() {
+  const { t, lang } = useTranslation();
   const [rawData, setRawData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -33,55 +37,28 @@ export default function App() {
     return sortEntries(grouped, sortBy);
   }, [rawData, sortBy]);
 
-  // Stats
-  const stats = useMemo(() => {
-    if (!rawData) return { countries: 0, totalMedals: 0, goldMedals: 0, events: 116 };
-    return {
-      countries: rawData.length,
-      totalMedals: rawData.reduce((s, e) => s + e.total, 0),
-      goldMedals: rawData.reduce((s, e) => s + e.gold, 0),
-      events: 116,
-    };
-  }, [rawData]);
-
   return (
     <>
       <Snowfall />
       <div className="aurora" />
       <Mountains />
+      <LanguageSwitcher />
 
       <div className="app-container">
         {/* Header */}
         <header className="header">
           <div className="header__rings">🏔️</div>
-          <h1 className="header__title">Medaillenspiegel</h1>
-          <p className="header__subtitle">Olympische Winterspiele 2026</p>
+          <h1 className="header__title">{t('title')}</h1>
+          <p className="header__subtitle">{t('subtitle')}</p>
           <hr className="header__divider" />
           <div className="header__location">
-            🇮🇹 Milano &amp; Cortina d&apos;Ampezzo · 6.–22. Februar 2026
+            🇮🇹 {t('location')}
           </div>
         </header>
 
-        {/* Stats */}
-        {!loading && !error && (
-          <div className="stats-bar">
-            <div className="stat-card">
-              <div className="stat-card__value">{stats.countries}</div>
-              <div className="stat-card__label">Nationen</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-card__value">{stats.goldMedals}</div>
-              <div className="stat-card__label">Gold vergeben</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-card__value">{stats.totalMedals}</div>
-              <div className="stat-card__label">Medaillen gesamt</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-card__value">{stats.events}</div>
-              <div className="stat-card__label">Wettbewerbe</div>
-            </div>
-          </div>
+        {/* Medal Stats with pie charts */}
+        {!loading && !error && rawData && (
+          <MedalStats rawData={rawData} />
         )}
 
         {/* Last updated */}
@@ -89,7 +66,7 @@ export default function App() {
           <div style={{ textAlign: 'center' }}>
             <span className="last-updated">
               <span className="last-updated__dot" />
-              Aktualisiert: {lastUpdated.toLocaleString('de-DE', {
+              {t('updated')}: {lastUpdated.toLocaleString(lang === 'de' ? 'de-DE' : lang, {
                 day: '2-digit',
                 month: '2-digit',
                 year: 'numeric',
@@ -102,25 +79,25 @@ export default function App() {
 
         {/* Data source */}
         <div className="data-source">
-          Daten via{' '}
+          {t('dataVia')}{' '}
           <a href="https://en.wikipedia.org/wiki/2026_Winter_Olympics_medal_table" target="_blank" rel="noopener noreferrer">
             Wikipedia API
           </a>
-          {' '}· Live-Daten vom IOC
+          {' '}· {t('liveData')}
         </div>
 
         {/* Loading */}
         {loading && (
           <div className="loading">
             <div className="loading__spinner" />
-            <div className="loading__text">Lade Medaillenspiegel von Wikipedia…</div>
+            <div className="loading__text">{t('loading')}</div>
           </div>
         )}
 
         {/* Error */}
         {error && (
           <div className="error">
-            <div className="error__title">⚠️ Fehler beim Laden</div>
+            <div className="error__title">{t('errorTitle')}</div>
             <div className="error__message">{error}</div>
           </div>
         )}
@@ -142,19 +119,27 @@ export default function App() {
         {/* Footer */}
         <footer className="footer">
           <p>
-            EU-Staaten werden unter der 🇪🇺 EU-Flagge zusammengefasst · Zum Aufklappen anklicken
+            {t('footerEU')}
           </p>
           <p style={{ marginTop: '0.5rem' }}>
-            Datenquelle:{' '}
+            {t('dataSource')}:{' '}
             <a href="https://en.wikipedia.org/wiki/2026_Winter_Olympics_medal_table" target="_blank" rel="noopener noreferrer">
               Wikipedia – 2026 Winter Olympics Medal Table
             </a>
           </p>
           <p style={{ marginTop: '0.3rem' }}>
-            Flaggen: <a href="https://flagcdn.com" target="_blank" rel="noopener noreferrer">flagcdn.com</a>
+            {t('flags')}: <a href="https://flagcdn.com" target="_blank" rel="noopener noreferrer">flagcdn.com</a>
           </p>
         </footer>
       </div>
     </>
+  );
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <AppContent />
+    </LanguageProvider>
   );
 }

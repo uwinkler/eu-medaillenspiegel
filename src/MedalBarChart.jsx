@@ -1,10 +1,13 @@
 import { useState } from 'react';
+import { useTranslation } from './LanguageContext';
 import { getFlagUrl } from './medalData';
 
 function BarRow({ entry, maxTotal, isChild }) {
+  const { t, countryName } = useTranslation();
   const goldWidth = (entry.gold / maxTotal) * 100;
   const silverWidth = (entry.silver / maxTotal) * 100;
   const bronzeWidth = (entry.bronze / maxTotal) * 100;
+  const displayName = entry.isEUGroup ? t('euName') : countryName(entry.code);
 
   return (
     <div className={`bar-chart__row ${entry.isEUGroup ? 'bar-chart__row--eu' : ''} ${isChild ? 'bar-chart__row--eu-child' : ''}`}>
@@ -16,14 +19,14 @@ function BarRow({ entry, maxTotal, isChild }) {
             <img
               className="bar-chart__flag"
               src={getFlagUrl(entry.code)}
-              alt={entry.name}
+              alt={displayName}
               loading="lazy"
             />
           ) : (
             <span className="bar-chart__flag" />
           )
         )}
-        <span className="bar-chart__name">{entry.name}</span>
+        <span className="bar-chart__name">{displayName}</span>
       </div>
       <div className="bar-chart__bars">
         <div className="bar-chart__track">
@@ -31,7 +34,7 @@ function BarRow({ entry, maxTotal, isChild }) {
             <div
               className="bar-chart__segment bar-chart__segment--gold"
               style={{ width: `${goldWidth}%` }}
-              title={`${entry.gold} Gold`}
+              title={`${entry.gold} ${t('gold')}`}
             >
               {entry.gold >= 1 && <span className="bar-chart__seg-label">{entry.gold}</span>}
             </div>
@@ -40,7 +43,7 @@ function BarRow({ entry, maxTotal, isChild }) {
             <div
               className="bar-chart__segment bar-chart__segment--silver"
               style={{ width: `${silverWidth}%` }}
-              title={`${entry.silver} Silber`}
+              title={`${entry.silver} ${t('silver')}`}
             >
               {entry.silver >= 1 && <span className="bar-chart__seg-label">{entry.silver}</span>}
             </div>
@@ -49,7 +52,7 @@ function BarRow({ entry, maxTotal, isChild }) {
             <div
               className="bar-chart__segment bar-chart__segment--bronze"
               style={{ width: `${bronzeWidth}%` }}
-              title={`${entry.bronze} Bronze`}
+              title={`${entry.bronze} ${t('bronze')}`}
             >
               {entry.bronze >= 1 && <span className="bar-chart__seg-label">{entry.bronze}</span>}
             </div>
@@ -62,6 +65,7 @@ function BarRow({ entry, maxTotal, isChild }) {
 }
 
 export default function MedalBarChart({ entries }) {
+  const { t, countryName } = useTranslation();
   const [euOpen, setEUOpen] = useState(false);
   // Sort by total medals descending
   const sorted = [...entries].sort((a, b) => b.total - a.total);
@@ -70,14 +74,14 @@ export default function MedalBarChart({ entries }) {
 
   return (
     <div className="bar-chart">
-      <h2 className="bar-chart__title">Medaillen nach Nationen</h2>
+      <h2 className="bar-chart__title">{t('chartTitle')}</h2>
       <div className="bar-chart__container">
         {sorted.map(entry => (
           <div key={entry.code}>
             <div
               onClick={entry.isEUGroup ? () => setEUOpen(!euOpen) : undefined}
               style={entry.isEUGroup ? { cursor: 'pointer' } : undefined}
-              title={entry.isEUGroup ? 'Klicken zum Aufklappen' : undefined}
+              title={entry.isEUGroup ? t('clickToExpand') : undefined}
             >
               <BarRow entry={{ ...entry, _open: euOpen }} maxTotal={maxTotal} />
             </div>
@@ -96,13 +100,13 @@ export default function MedalBarChart({ entries }) {
       </div>
       <div className="bar-chart__legend">
         <span className="bar-chart__legend-item">
-          <span className="bar-chart__legend-dot bar-chart__legend-dot--gold" />Gold
+          <span className="bar-chart__legend-dot bar-chart__legend-dot--gold" />{t('gold')}
         </span>
         <span className="bar-chart__legend-item">
-          <span className="bar-chart__legend-dot bar-chart__legend-dot--silver" />Silber
+          <span className="bar-chart__legend-dot bar-chart__legend-dot--silver" />{t('silver')}
         </span>
         <span className="bar-chart__legend-item">
-          <span className="bar-chart__legend-dot bar-chart__legend-dot--bronze" />Bronze
+          <span className="bar-chart__legend-dot bar-chart__legend-dot--bronze" />{t('bronze')}
         </span>
       </div>
     </div>
