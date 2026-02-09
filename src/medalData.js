@@ -130,21 +130,27 @@ export function parseWikipediaMedals(wikitext) {
   const silverPattern = /silver_([A-Z]{3})\s*=\s*(\d+)/g;
   const bronzePattern = /bronze_([A-Z]{3})\s*=\s*(\d+)/g;
 
+  // Codes to ignore (not real countries)
+  const IGNORED_CODES = new Set(['AIN']); // AIN = Individual Neutral Athletes
+
   const medals = {};
 
   let match;
   while ((match = goldPattern.exec(wikitext)) !== null) {
     const [, code, count] = match;
+    if (IGNORED_CODES.has(code)) continue;
     if (!medals[code]) medals[code] = { code, gold: 0, silver: 0, bronze: 0 };
     medals[code].gold = parseInt(count, 10);
   }
   while ((match = silverPattern.exec(wikitext)) !== null) {
     const [, code, count] = match;
+    if (IGNORED_CODES.has(code)) continue;
     if (!medals[code]) medals[code] = { code, gold: 0, silver: 0, bronze: 0 };
     medals[code].silver = parseInt(count, 10);
   }
   while ((match = bronzePattern.exec(wikitext)) !== null) {
     const [, code, count] = match;
+    if (IGNORED_CODES.has(code)) continue;
     if (!medals[code]) medals[code] = { code, gold: 0, silver: 0, bronze: 0 };
     medals[code].bronze = parseInt(count, 10);
   }

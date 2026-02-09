@@ -10,10 +10,35 @@ function MedalCell({ value, type }) {
   );
 }
 
+function EUHearts() {
+  const hearts = Array.from({ length: 6 }, (_, i) => {
+    const left = 10 + Math.random() * 80;
+    const delay = i * 2.5 + Math.random() * 2;
+    const duration = 4 + Math.random() * 3;
+    const size = 8 + Math.random() * 5;
+    return (
+      <span
+        key={i}
+        className="eu-heart"
+        style={{
+          left: `${left}%`,
+          animationDelay: `${delay}s`,
+          animationDuration: `${duration}s`,
+          fontSize: `${size}px`,
+        }}
+      >
+        💛
+      </span>
+    );
+  });
+  return <div className="eu-hearts">{hearts}</div>;
+}
+
 function CountryInfo({ entry }) {
   if (entry.isEUGroup) {
     return (
-      <div className="country">
+      <div className="country" style={{ position: 'relative' }}>
+        <EUHearts />
         <span className="country__flag--eu" role="img" aria-label="EU Flagge">🇪🇺</span>
         <div>
           <div className="country__name country__name--eu">{entry.name}</div>
